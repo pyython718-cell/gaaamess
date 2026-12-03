@@ -82,3 +82,26 @@ class Game(models.Model):
 
     def __str__(self):
         return self.title
+
+class Note(models.Model):
+    text = models.TextField()
+    game = models.ForeignKey(
+        Game,
+        on_delete=models.CASCADE,
+        related_name="notes",
+    )
+    owner = models.ForeignKey(
+        "auth.User",
+        on_delete=models.CASCADE,
+        related_name="notes",
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        verbose_name = "Заметка"
+        verbose_name_plural = "Заметки"
+
+    def __str__(self):
+        return f"Заметка к {self.game} от {self.owner}"

@@ -35,3 +35,30 @@ class PlatformGameListView(mixins.ListModelMixin, generics.GenericAPIView):
 
     def get(self, request, *args, **kwargs):
         return self.list(request, *args, **kwargs)
+
+
+from rest_framework.permissions import IsAuthenticated
+from drf_spectacular.utils import extend_schema, extend_schema_view
+from .models import Note
+from .serializers import NoteSerializer
+
+
+@extend_schema_view(
+    list=extend_schema(tags=["Заметки"], summary="Список моих заметок", description="Возвращает только заметки текущего пользователя."),
+    create=extend_schema(tags=["Заметки"], summary="Создать заметку к игре"),
+    retrieve=extend_schema(tags=["Заметки"], summary="Открыть мою заметку", description="Чужая заметка возвращает 404."),
+    update=extend_schema(tags=["Заметки"], summary="Изменить заметку"),
+    partial_update=extend_schema(tags=["Заметки"], summary="Частично изменить заметку"),
+    destroy=extend_schema(tags=["Заметки"], summary="Удалить заметку"),
+)
+class NoteViewSet(viewsets.ModelViewSet):
+    serializer_class = NoteSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return Note.objects.none()
+        return Note.objects.filter(owner=self.request.user).select_related("game", "owner")
+
+    def perform_create(self, serializer):
+        serializer.save(owner=self.request.user)
