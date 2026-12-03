@@ -3,6 +3,7 @@ from rest_framework.routers import DefaultRouter
 from . import views
 
 router = DefaultRouter()
+router.register("games", views.GameViewSet, basename="game")
 router.register(
     r"developers/(?P<developer_pk>\d+)/games",
     views.DeveloperGameViewSet,

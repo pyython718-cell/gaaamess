@@ -1,8 +1,15 @@
 ﻿from django.db.models import Prefetch
 from rest_framework import generics, mixins, viewsets
+from rest_framework.permissions import DjangoModelPermissionsOrAnonReadOnly
 
 from .models import Game, Platform
 from .serializers import GameSerializer
+
+
+class GameViewSet(viewsets.ModelViewSet):
+    queryset = Game.objects.all().order_by("id")
+    serializer_class = GameSerializer
+    permission_classes = [DjangoModelPermissionsOrAnonReadOnly]
 
 
 class DeveloperGameViewSet(viewsets.ReadOnlyModelViewSet):
